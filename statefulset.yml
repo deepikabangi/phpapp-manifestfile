@@ -13,10 +13,10 @@ spec:
         app: app-database
     spec:
       containers:
-      - name: dbcont
-        image: deepikabangi/phpapp:dbimage
-        ports:
-        - containerPort: 3306
+        - name: dbcont
+          image: deepikabangi/phpapp:dbimage
+          ports:
+            - containerPort: 3306
       #secret integration
         envFrom:
           - secretRef:
