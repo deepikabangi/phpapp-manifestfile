@@ -5,12 +5,12 @@ metadata:
   name: mysql
 
 spec:
+  serviceName: mysql
   replicas: 1
+
   selector:
     matchLabels:
       app: app-database
-
-  serviceName: mysql
 
   template:
     metadata:
@@ -24,12 +24,10 @@ spec:
           ports:
             - containerPort: 3306
 
-          # Secret Integration
           envFrom:
             - secretRef:
                 name: bankapp-db-secret
 
-          # Resource Requests and Limits
           resources:
             requests:
               memory: "128Mi"
@@ -38,16 +36,15 @@ spec:
               memory: "256Mi"
               cpu: "200m"
 
-          # Persistent Volume Mount
           volumeMounts:
             - name: pvc-1
-              mountPath: /usr/share/nginx/html
+              mountPath: /var/lib/mysql
 
-  # Persistent Volume Claim Template
   volumeClaimTemplates:
     - metadata:
         name: pvc-1
       spec:
+        storageClassName: gp2
         accessModes:
           - ReadWriteOnce
         resources:
