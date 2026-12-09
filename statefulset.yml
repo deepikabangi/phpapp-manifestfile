@@ -1,43 +1,55 @@
+
 apiVersion: apps/v1
 kind: StatefulSet
-metadata: 
+metadata:
   name: mysql
-spec: 
+
+spec:
   replicas: 1
   selector:
     matchLabels:
       app: app-database
+
+  serviceName: mysql
+
   template:
     metadata:
       labels:
         app: app-database
+
     spec:
       containers:
         - name: dbcont
           image: deepikabangi/phpapp:dbimage
           ports:
             - containerPort: 3306
-      #secret integration
-        envFrom:
-          - secretRef:
-              name: bankapp-db-secret    
-      #Resource Quota:
+
+          # Secret Integration
+          envFrom:
+            - secretRef:
+                name: bankapp-db-secret
+
+          # Resource Requests and Limits
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"
+
+          # Persistent Volume Mount
+          volumeMounts:
+            - name: pvc-1
+              mountPath: /var/lib/mysql
+
+  # Persistent Volume Claim Template
+  volumeClaimTemplates:
+    - metadata:
+        name: pvc-1
+      spec:
+        accessModes:
+          - ReadWriteOnce
         resources:
           requests:
-            memory: "128Mi"
-            cpu: "100m"
-          limits:
-            memory: "256Mi"
-            cpu: "200m"        
-        volumeMounts:
-          - name: pvc-1
-            mountPath: /var/lib/mysql 
-      volumeClaimTemplates: 
-        - metadata:
-            name: pvc-1
-          spec:
-            accessModes:
-              - ReadWriteOnce
-            resources:
-              requests:
-                storage: 2Gi
+            storage: 2Gi
