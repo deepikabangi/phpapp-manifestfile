@@ -41,7 +41,7 @@ spec:
           # Persistent Volume Mount
           volumeMounts:
             - name: pvc-1
-              mountPath: /var/lib/mysql
+              mountPath: /usr/share/nginx/html
 
   # Persistent Volume Claim Template
   volumeClaimTemplates:
