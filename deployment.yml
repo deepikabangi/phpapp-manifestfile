@@ -1,44 +1,57 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  annotations:
-    argocd.argoproj.io/tracking-id: myapp:apps/Deployment:default/myapp
   name: myapp
   namespace: default
+  annotations:
+    argocd.argoproj.io/tracking-id: myapp:apps/Deployment:default/myapp
+
 spec:
   replicas: 2
   selector:
     matchLabels:
       app: myapp
+
   template:
     metadata:
       labels:
         app: myapp
+
     spec:
       containers:
-        - envFrom:
+        - name: cont1
+          image: deepikabangi/phpapp:appimage
+
+          ports:
+            - containerPort: 80
+
+          # ConfigMap Integration
+          envFrom:
             - configMapRef:
                 name: bankapp-config
-          image: deepikabangi/phpapp:appimage
+
+          # Resource Requests and Limits
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
+
+          # Liveness Probe
           livenessProbe:
             httpGet:
               path: /
               port: 80
             initialDelaySeconds: 30
             periodSeconds: 5
-          name: cont1
-          ports:
-            - containerPort: 80
+
+          # Readiness Probe
           readinessProbe:
             httpGet:
               path: /
               port: 80
             initialDelaySeconds: 10
             periodSeconds: 5
-          resources:
-            limits:
-              cpu: 200m
-              memory: 256Mi
-            requests:
-              cpu: 100m
-              memory: 128Mi
